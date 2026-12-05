@@ -1,4 +1,4 @@
-These terms cover your use of DevStash at devstash.ajfm88.com, which is run by ajfm88. By creating an account or using DevStash, you agree to them. Questions go to [ale@ajfm88.com](mailto:ale@ajfm88.com).
+These terms cover your use of DevStash at devstash.io, which is run by Traversy Media. By creating an account or using DevStash, you agree to them. Questions go to [brad@traversymedia.com](mailto:brad@traversymedia.com).
 
 ## Your account
 
