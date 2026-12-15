@@ -57,7 +57,7 @@ export default function Footer() {
 
         <div className="border-t border-[#1e1e2e] pt-6 text-center">
           <p className="text-sm text-[#55556a]">
-            &copy; {new Date().getFullYear()} Traversy Media. All rights reserved.
+            Demo run by devstash-admin. DevStash was created by Traversy Media.
           </p>
         </div>
       </div>

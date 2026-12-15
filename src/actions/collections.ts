@@ -19,6 +19,7 @@ import { COLLECTION_VISIBILITIES } from '@/lib/constants/visibility';
 import { canCreateCollection } from '@/lib/usage';
 import { collectionLimitError } from '@/lib/constants/limits';
 import { getAuthedSession, type ActionResult } from '@/lib/action-utils';
+import { DEMO_SHARING_ERROR, isDemoSharing } from '@/lib/demo';
 import { publicPathForOwnerSlug, publicPathsForCollections } from '@/lib/db/public';
 import { lookupPublicPaths, revalidateAfterWrite, revalidatePublicPaths } from '@/lib/public/revalidate';
 
@@ -156,6 +157,10 @@ export async function setCollectionVisibility(
 
   if (!parsed.success) {
     return { success: false, error: 'Validation failed', fieldErrors: parseZodErrors(parsed.error) };
+  }
+
+  if (isDemoSharing(session.user.email, parsed.data.visibility)) {
+    return { success: false, error: DEMO_SHARING_ERROR };
   }
 
   try {

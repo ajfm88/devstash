@@ -9,6 +9,7 @@ import {
 } from '@/lib/db/items';
 import { parseZodErrors, safeUrlSchema, validateId } from '@/lib/validation';
 import { getAuthedSession, type ActionResult } from '@/lib/action-utils';
+import { DEMO_SHARING_ERROR, isDemoSharing } from '@/lib/demo';
 import { COLLECTION_VISIBILITIES, type VisibilityUpdate } from '@/lib/constants/visibility';
 import {
   createItemForUser,
@@ -127,6 +128,10 @@ export async function createItem(
     return { success: false, error: 'Validation failed', fieldErrors: parseZodErrors(parsed.error) };
   }
 
+  if (isDemoSharing(session.user.email, parsed.data.visibility)) {
+    return { success: false, error: DEMO_SHARING_ERROR };
+  }
+
   const user = { id: session.user.id, isPro: session.user.isPro ?? false };
   return toActionResult(await createItemForUser(user, parsed.data));
 }
@@ -148,6 +153,10 @@ export async function setItemVisibility(
 
   if (!parsed.success) {
     return { success: false, error: 'Validation failed', fieldErrors: parseZodErrors(parsed.error) };
+  }
+
+  if (isDemoSharing(session.user.email, parsed.data.visibility)) {
+    return { success: false, error: DEMO_SHARING_ERROR };
   }
 
   return toActionResult(

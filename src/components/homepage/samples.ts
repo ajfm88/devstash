@@ -140,5 +140,5 @@ export const SAMPLE_COLLECTION: PublicCollection = {
   ],
 };
 
-/** Brad's real public collection, for the "See a real one" link. */
-export const LIVE_EXAMPLE_PATH = "/traversymedia/devops";
+/** The public collection prisma/seed.ts creates, for the "See a real one" link. */
+export const LIVE_EXAMPLE_PATH = "/showcase/devops";

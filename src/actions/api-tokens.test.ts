@@ -18,6 +18,7 @@ import {
   revokeApiToken as revokeApiTokenQuery,
 } from '@/lib/db/api-tokens';
 import { UNAUTHORIZED_ERROR } from '@/lib/constants/action-errors';
+import { DEMO_ACCOUNT_ERROR, DEMO_USER_EMAIL } from '@/lib/demo';
 import { createApiToken, revokeApiToken } from './api-tokens';
 
 const mockAuth = auth as unknown as Mock<() => Promise<Session | null>>;
@@ -59,6 +60,13 @@ describe('createApiToken action', () => {
     const result = await createApiToken({ name: 'Laptop' });
 
     expect(result).toEqual({ success: false, error: UNAUTHORIZED_ERROR });
+    expect(mockCreateQuery).not.toHaveBeenCalled();
+  });
+
+  it('refuses the shared demo account', async () => {
+    mockAuth.mockResolvedValue({ ...session, user: { ...session.user, email: DEMO_USER_EMAIL } });
+
+    expect(await createApiToken({ name: 'Laptop' })).toEqual({ success: false, error: DEMO_ACCOUNT_ERROR });
     expect(mockCreateQuery).not.toHaveBeenCalled();
   });
 

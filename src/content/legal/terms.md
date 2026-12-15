@@ -1,8 +1,10 @@
-These terms cover your use of DevStash at devstash.io, which is run by Traversy Media. By creating an account or using DevStash, you agree to them. Questions go to [brad@traversymedia.com](mailto:brad@traversymedia.com).
+These terms cover your use of this site, a demo of DevStash run by devstash-admin. It is not run by Traversy Media, which created DevStash. By creating an account or using this site, you agree to them. Questions go to [info@ajfm88.com](mailto:info@ajfm88.com).
 
 ## Your account
 
 Keep your sign-in details safe. You are responsible for what happens under your account. Use an email address you can receive mail at, since that is how we reach you about your account.
+
+The demo account is shared by every visitor who signs in to it. Do not save anything private there, and expect its contents to change or be reset without notice.
 
 ## Your content
 
@@ -25,15 +27,15 @@ We may remove content or suspend accounts that break these rules.
 
 ## The service
 
-DevStash is free for now. If that changes, we will tell you before you are charged for anything.
+This demo is free, and nothing on it is for sale.
 
-We may change, add, or remove features. If we ever shut DevStash down, we will give you notice and time to export your data.
+We may change the demo, delete its data, or shut it down at any time, possibly without notice.
 
 DevStash is provided as is, without warranties of any kind. Keep your own copies of anything important; you can export your stash at any time.
 
 ## Liability
 
-To the extent the law allows, Traversy Media is not liable for indirect or consequential losses, or for lost data, arising from your use of DevStash.
+To the extent the law allows, neither devstash-admin nor Traversy Media is liable for indirect or consequential losses, or for lost data, arising from your use of DevStash.
 
 ## Changes to these terms
 

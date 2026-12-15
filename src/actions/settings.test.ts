@@ -19,6 +19,7 @@ vi.mock('@/lib/db/public', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 import { updateEditorPreferences, updateHandle } from './settings';
+import { DEMO_ACCOUNT_ERROR, DEMO_USER_EMAIL } from '@/lib/demo';
 import { auth } from '@/auth';
 import {
   updateEditorPreferences as updateEditorPreferencesQuery,
@@ -197,6 +198,13 @@ describe('updateHandle server action', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe('Unauthorized');
+    expect(mockUpdateUserHandleQuery).not.toHaveBeenCalled();
+  });
+
+  it('refuses the shared demo account', async () => {
+    mockAuth.mockResolvedValue({ ...session, user: { ...session.user, email: DEMO_USER_EMAIL } });
+
+    expect(await updateHandle({ handle: 'brad' })).toEqual({ success: false, error: DEMO_ACCOUNT_ERROR });
     expect(mockUpdateUserHandleQuery).not.toHaveBeenCalled();
   });
 

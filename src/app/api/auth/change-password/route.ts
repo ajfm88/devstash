@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { DEMO_ACCOUNT_ERROR, isDemoUser } from '@/lib/demo'
 
 export async function POST(request: Request) {
   try {
@@ -12,6 +13,10 @@ export async function POST(request: Request) {
         { error: 'Unauthorized' },
         { status: 401 }
       )
+    }
+
+    if (isDemoUser(session.user.email)) {
+      return NextResponse.json({ error: DEMO_ACCOUNT_ERROR }, { status: 403 })
     }
 
     const body = await request.json()

@@ -2,21 +2,23 @@
 
 ## Status
 
-Completed: Move DevStash AI features to GPT-6 Luna
+Completed: Demo deployment
 
 ## Goals
 
-- Replace the shared OpenAI model before `gpt-5-nano` shuts down on December 11, 2026.
-- Verify that tag suggestions, descriptions, code explanations, and prompt optimization all send the new model ID through the Responses API.
+- Keep visitors who share the demo login from locking others out or publishing anonymously.
+- Point the homepage's "See a real one" link at a collection this deployment seeds itself.
+- Name this deployment's operator in the Privacy and Terms pages and the footer.
 
 ## Notes
 
-- [OpenAI's deprecation schedule](https://developers.openai.com/api/docs/deprecations) lists `gpt-6-luna` as the replacement.
-- The current model is defined in `src/lib/openai.ts`.
-- All 1,211 tests and the production build passed. A local browser check exercised all four actions against a simulated OpenAI endpoint and confirmed they sent `gpt-6-luna` and displayed the responses.
-- The configured OpenAI account can access `gpt-6-luna`, verified through the model lookup endpoint.
+- The demo account is `demo@devstash.io` (`src/lib/demo.ts`); the protection is always on, locally too.
+- The showcase account has no password and cannot sign in. Migrate and seed before the first deploy, so `/showcase/devops` is never cached as a 404.
+- Not done: scheduled demo resets, `devstash.io` in the docs and preview images, and the email sender address.
 
 ## History
+
+- **Demo Deployment** - The shared demo account cannot change its password or handle, reset its password, delete itself, create API tokens, link GitHub or Google (`authAdapter.linkAccount`), or share items and collections; a banner on signed-in pages says the account is shared and one notice replaces the Handle, API tokens, and Account cards; the seed adds a `showcase` account nobody can sign in to with a public DevOps collection for the homepage's example link, left alone on reseed, and `showcase` is a reserved handle; Privacy, Terms, and the footer name devstash-admin as operator and info@ajfm88.com as contact, with Traversy Media credited as creator; a failed share no longer leaves an unhandled clipboard rejection; verified with tests, a production build, and a browser check against a throwaway Postgres. (Completed)
 
 - **GPT-6 Luna Model** - Moved tag suggestions, descriptions, code explanations, and prompt optimization to `gpt-6-luna` through the shared OpenAI client. (Completed)
 

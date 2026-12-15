@@ -13,13 +13,13 @@ export const LEGAL_PAGES: Record<LegalPage['slug'], LegalPage> = {
     slug: 'privacy',
     title: 'Privacy Policy',
     description: 'What DevStash collects, why, which services process it, and what you can do about it.',
-    updated: 'October 9, 2026',
+    updated: 'December 15, 2026',
   },
   terms: {
     slug: 'terms',
     title: 'Terms of Service',
     description: 'The terms for using DevStash: your account, your content, acceptable use, and the service.',
-    updated: 'October 6, 2026',
+    updated: 'December 15, 2026',
   },
 };
 

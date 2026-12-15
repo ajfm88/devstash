@@ -22,6 +22,7 @@ import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { publicPathsForUser } from '@/lib/db/public'
+import { DEMO_ACCOUNT_ERROR, DEMO_USER_EMAIL } from '@/lib/demo'
 import { DELETE } from './route'
 
 const mockAuth = auth as unknown as Mock<() => Promise<Session | null>>
@@ -63,6 +64,16 @@ describe('DELETE /api/auth/delete-account', () => {
 
   afterEach(() => {
     errorSpy.mockRestore()
+  })
+
+  it('refuses the shared demo account', async () => {
+    mockAuth.mockResolvedValue({ ...session, user: { ...session.user, email: DEMO_USER_EMAIL } })
+
+    const res = await DELETE()
+
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({ error: DEMO_ACCOUNT_ERROR })
+    expect(mockDelete).not.toHaveBeenCalled()
   })
 
   it('returns 401 without a session', async () => {

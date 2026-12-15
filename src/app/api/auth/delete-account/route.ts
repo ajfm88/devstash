@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { DEMO_ACCOUNT_ERROR, isDemoUser } from '@/lib/demo'
 import Stripe from 'stripe'
 import { getStripe } from '@/lib/stripe'
 import { publicPathsForUser } from '@/lib/db/public'
@@ -31,6 +32,10 @@ export async function DELETE() {
         { error: 'Unauthorized' },
         { status: 401 }
       )
+    }
+
+    if (isDemoUser(session.user.email)) {
+      return NextResponse.json({ error: DEMO_ACCOUNT_ERROR }, { status: 403 })
     }
 
     // Cancel billing first so a deleted account cannot keep renewing with no portal to stop it.

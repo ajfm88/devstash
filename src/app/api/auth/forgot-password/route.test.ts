@@ -17,6 +17,7 @@ import { prisma } from '@/lib/prisma'
 import { generatePasswordResetToken } from '@/lib/tokens'
 import { sendPasswordResetEmail } from '@/lib/email'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { DEMO_USER_EMAIL } from '@/lib/demo'
 import { POST } from './route'
 
 const mockFindUnique = vi.mocked(prisma.user.findUnique)
@@ -103,6 +104,17 @@ describe('POST /api/auth/forgot-password', () => {
     mockFindUnique.mockResolvedValue({ ...user, password: null })
 
     const res = await post({ email: EMAIL })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ success: true, message: SAFE_MESSAGE })
+    expect(mockGenerateToken).not.toHaveBeenCalled()
+    expect(mockSendEmail).not.toHaveBeenCalled()
+  })
+
+  it('returns the same message for the shared demo account without sending anything', async () => {
+    mockFindUnique.mockResolvedValue({ ...user, email: DEMO_USER_EMAIL })
+
+    const res = await post({ email: DEMO_USER_EMAIL })
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ success: true, message: SAFE_MESSAGE })

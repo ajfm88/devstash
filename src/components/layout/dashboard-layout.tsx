@@ -11,6 +11,7 @@ import SearchProvider from "@/components/search/search-provider";
 import CommandPalette from "@/components/search/command-palette";
 import EditorPreferencesProvider from "@/components/settings/editor-preferences-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { isDemoUser } from "@/lib/demo";
 import type { ItemTypeWithCount } from "@/lib/db/items";
 import type { SidebarCollections } from "@/lib/db/collections";
 import type { EditorPreferences } from "@/lib/constants/editor";
@@ -59,6 +60,11 @@ export default function DashboardLayout({
         <ShareDialogProvider>
           <div className="flex h-screen flex-col">
             <TopBar onMenuClick={() => setIsMobileSidebarOpen(true)} isPro={isPro} />
+            {isDemoUser(user?.email) && (
+              <p className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-200">
+                Shared demo account: other visitors can see and change everything here, so don&apos;t save anything private.
+              </p>
+            )}
             <div className="flex flex-1 overflow-hidden">
               {/* Desktop Sidebar */}
               <div className="hidden lg:block">

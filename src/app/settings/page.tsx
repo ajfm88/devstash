@@ -4,6 +4,7 @@ import DashboardLayout from '@/components/layout/dashboard-layout';
 import AccountSettings from '@/components/settings/account-settings';
 import ApiTokenSettings from '@/components/settings/api-token-settings';
 import BillingSettings from '@/components/settings/billing-settings';
+import DemoAccountNotice from '@/components/settings/demo-account-notice';
 import DataSettings from '@/components/settings/data-settings';
 import EditorSettings from '@/components/settings/editor-settings';
 import HandleSettings from '@/components/settings/handle-settings';
@@ -13,6 +14,7 @@ import { getItemTypesWithCounts } from '@/lib/db/items';
 import { getUserWithSettings } from '@/lib/db/users';
 import { getUserUsage } from '@/lib/usage';
 import { isProEnabled } from '@/lib/plans';
+import { isDemoUser } from '@/lib/demo';
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -28,6 +30,7 @@ export default async function SettingsPage() {
   }
 
   const isPro = session.user.isPro ?? false;
+  const isDemo = isDemoUser(user.email);
 
   // Get sidebar data and usage stats for layout
   const [itemTypesWithCounts, sidebarCollections, usage, apiTokens] = await Promise.all([
@@ -53,7 +56,7 @@ export default async function SettingsPage() {
         </div>
 
         {/* Handle Settings */}
-        <HandleSettings handle={user.handle} />
+        {isDemo ? <DemoAccountNotice /> : <HandleSettings handle={user.handle} />}
 
         {/* Editor Settings */}
         <EditorSettings />
@@ -69,10 +72,10 @@ export default async function SettingsPage() {
         {/* Data Settings */}
         <DataSettings isPro={isPro} />
 
-        <ApiTokenSettings tokens={apiTokens} />
+        {!isDemo && <ApiTokenSettings tokens={apiTokens} />}
 
         {/* Account Settings */}
-        <AccountSettings hasPassword={user.hasPassword} />
+        {!isDemo && <AccountSettings hasPassword={user.hasPassword} />}
       </div>
     </DashboardLayout>
   );

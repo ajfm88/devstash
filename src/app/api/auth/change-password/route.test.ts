@@ -14,6 +14,7 @@ vi.mock('bcryptjs', () => ({
 import bcrypt from 'bcryptjs'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { DEMO_ACCOUNT_ERROR, DEMO_USER_EMAIL } from '@/lib/demo'
 import { POST } from './route'
 
 const mockAuth = auth as unknown as Mock<() => Promise<Session | null>>
@@ -67,6 +68,16 @@ describe('POST /api/auth/change-password', () => {
 
     expect(res.status).toBe(401)
     expect(mockFindUnique).not.toHaveBeenCalled()
+  })
+
+  it('refuses the shared demo account', async () => {
+    mockAuth.mockResolvedValue({ ...session, user: { ...session.user, email: DEMO_USER_EMAIL } })
+
+    const res = await post({ currentPassword: 'old-password', newPassword: 'new-password' })
+
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({ error: DEMO_ACCOUNT_ERROR })
+    expect(mockUpdate).not.toHaveBeenCalled()
   })
 
   it('returns 400 when either password is missing', async () => {

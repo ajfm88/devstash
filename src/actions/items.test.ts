@@ -31,6 +31,7 @@ vi.mock('@/lib/db/public', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 import { updateItem, deleteItem, createItem, toggleItemFavorite, toggleItemPin, setItemVisibility } from './items';
+import { DEMO_SHARING_ERROR, DEMO_USER_EMAIL } from '@/lib/demo';
 import { auth } from '@/auth';
 import { updateItem as updateItemQuery, deleteItem as deleteItemQuery, createItem as createItemQuery, toggleItemFavorite as toggleItemFavoriteQuery, toggleItemPin as toggleItemPinQuery, setItemVisibility as setItemVisibilityQuery, UnknownCollectionError } from '@/lib/db/items';
 import { canCreateItem } from '@/lib/usage';
@@ -346,6 +347,34 @@ describe('createItem server action', () => {
     vi.clearAllMocks();
     // Default: allow item creation
     mockCanCreateItem.mockResolvedValue(true);
+  });
+
+  it('lets the shared demo account save privately but not share', async () => {
+    mockAuth.mockResolvedValue({
+      user: { id: 'user-123', isPro: false, email: DEMO_USER_EMAIL },
+      expires: new Date().toISOString(),
+    });
+    mockCreateItemQuery.mockResolvedValue({ id: 'item-123' } as never);
+    const input = {
+      typeName: 'snippet' as const,
+      title: 'Demo',
+      description: null,
+      content: 'const x = 1;',
+      url: null,
+      language: null,
+      tags: [],
+      fileUrl: null,
+      fileName: null,
+      fileSize: null,
+    };
+
+    expect(await createItem({ ...input, visibility: 'UNLISTED' })).toEqual({
+      success: false,
+      error: DEMO_SHARING_ERROR,
+    });
+    expect(mockCreateItemQuery).not.toHaveBeenCalled();
+
+    expect((await createItem(input)).success).toBe(true);
   });
 
   it('passes the visibility through to the query', async () => {
@@ -1270,6 +1299,21 @@ describe('setItemVisibility server action', () => {
     expect(result.success).toBe(false);
     expect(result.error).toBe('Unauthorized');
     expect(mockSetItemVisibilityQuery).not.toHaveBeenCalled();
+  });
+
+  it('keeps the shared demo account from sharing but lets it make an item private', async () => {
+    mockAuth.mockResolvedValue({ ...session, user: { ...session.user, email: DEMO_USER_EMAIL } });
+
+    for (const visibility of ['UNLISTED', 'PUBLIC'] as const) {
+      expect(await setItemVisibility({ id: 'item-123', visibility })).toEqual({
+        success: false,
+        error: DEMO_SHARING_ERROR,
+      });
+    }
+    expect(mockSetItemVisibilityQuery).not.toHaveBeenCalled();
+
+    mockSetItemVisibilityQuery.mockResolvedValue({ ...update, visibility: 'PRIVATE' });
+    expect((await setItemVisibility({ id: 'item-123', visibility: 'PRIVATE' })).success).toBe(true);
   });
 
   it('returns validation errors for a missing id or an unknown visibility', async () => {

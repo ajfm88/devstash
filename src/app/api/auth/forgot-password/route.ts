@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { isDemoUser } from '@/lib/demo'
 import { generatePasswordResetToken } from '@/lib/tokens'
 import { sendPasswordResetEmail } from '@/lib/email'
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
@@ -35,8 +36,8 @@ export async function POST(request: Request) {
       })
     }
 
-    // Only allow password reset for users with passwords (not OAuth-only users)
-    if (!user.password) {
+    // Only allow password reset for users with passwords (not OAuth-only users), and never for the shared demo account
+    if (!user.password || isDemoUser(user.email)) {
       return NextResponse.json({
         success: true,
         message: 'If an account exists with this email, a password reset link has been sent.',

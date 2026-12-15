@@ -9,6 +9,7 @@ import {
 } from '@/lib/db/api-tokens';
 import { API_TOKEN_NAME_MAX } from '@/lib/constants/api-tokens';
 import { getAuthedSession, type ActionResult } from '@/lib/action-utils';
+import { DEMO_ACCOUNT_ERROR, isDemoUser } from '@/lib/demo';
 import { parseZodErrors, validateId } from '@/lib/validation';
 
 const createApiTokenSchema = z.object({
@@ -26,6 +27,7 @@ export async function createApiToken(
 ): Promise<ActionResult<CreatedApiToken>> {
   const { session, unauthorized } = await getAuthedSession();
   if (unauthorized) return unauthorized;
+  if (isDemoUser(session.user.email)) return { success: false, error: DEMO_ACCOUNT_ERROR };
 
   const parsed = createApiTokenSchema.safeParse(input);
   if (!parsed.success) {

@@ -12,6 +12,7 @@ import {
   TAB_SIZES,
 } from '@/lib/constants/editor';
 import { getAuthedSession, type ActionResult } from '@/lib/action-utils';
+import { DEMO_ACCOUNT_ERROR, isDemoUser } from '@/lib/demo';
 import { handleSchema, parseZodErrors } from '@/lib/validation';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { publicPathsForUser } from '@/lib/db/public';
@@ -65,6 +66,7 @@ export async function updateHandle(
 ): Promise<ActionResult<{ handle: string }>> {
   const { session, unauthorized } = await getAuthedSession();
   if (unauthorized) return unauthorized;
+  if (isDemoUser(session.user.email)) return { success: false, error: DEMO_ACCOUNT_ERROR };
 
   const parsed = updateHandleSchema.safeParse(input);
 

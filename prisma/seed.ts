@@ -1,11 +1,12 @@
 import 'dotenv/config'
 import { Pool } from 'pg'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient, ContentType } from '../src/generated/prisma/client'
+import { PrismaClient, ContentType, type Item } from '../src/generated/prisma/client'
 import bcrypt from 'bcryptjs'
 import { isLocalDatabaseUrl } from '../src/lib/local-db'
 import { collectionSlugBase, slugify, uniqueSlug } from '../src/lib/slugs'
 import { generateShortId } from '../src/lib/short-id'
+import { DEMO_USER_EMAIL } from '../src/lib/demo'
 
 const connectionString = process.env.DATABASE_URL
 
@@ -26,6 +27,65 @@ const systemItemTypes = [
   { name: 'image', icon: 'Image', color: '#ec4899', isSystem: true },
   { name: 'link', icon: 'Link', color: '#10b981', isSystem: true },
 ]
+
+// No password and an address on the reserved .invalid domain, so nobody can ever sign in to it.
+const SHOWCASE_EMAIL = 'showcase@devstash.invalid'
+const SHOWCASE_HANDLE = 'showcase'
+
+/**
+ * The public collection behind the homepage's "See a real one" link (/showcase/devops). Kept apart from the
+ * demo account so visitors cannot change it, and left alone once it exists so its links and cached pages stay valid.
+ */
+async function seedShowcase(source: { name: string; description: string | null; items: Item[] }) {
+  const slug = collectionSlugBase(source.name)
+  const existing = await prisma.collection.findFirst({
+    where: { slug, user: { email: SHOWCASE_EMAIL } },
+    select: { id: true },
+  })
+  if (existing) {
+    console.log(`   • Already exists: /${SHOWCASE_HANDLE}/${slug}`)
+    return
+  }
+
+  const now = new Date()
+  await prisma.$transaction(async (tx) => {
+    const user = await tx.user.upsert({
+      where: { email: SHOWCASE_EMAIL },
+      update: {},
+      create: { email: SHOWCASE_EMAIL, name: 'DevStash Showcase', handle: SHOWCASE_HANDLE },
+    })
+    const collection = await tx.collection.create({
+      data: {
+        name: source.name,
+        slug,
+        shortId: generateShortId(),
+        description: source.description,
+        visibility: 'PUBLIC',
+        publishedAt: now,
+        userId: user.id,
+      },
+    })
+    for (const [position, item] of source.items.entries()) {
+      await tx.item.create({
+        data: {
+          shortId: generateShortId(),
+          title: item.title,
+          contentType: item.contentType,
+          content: item.content,
+          url: item.url,
+          description: item.description,
+          language: item.language,
+          visibility: 'PUBLIC',
+          publishedAt: now,
+          userId: user.id,
+          itemTypeId: item.itemTypeId,
+          collections: { create: { collectionId: collection.id, position } },
+        },
+      })
+    }
+  })
+  console.log(`   ✓ /${SHOWCASE_HANDLE}/${slug}: ${source.items.length} items`)
+}
 
 async function main() {
   console.log('🌱 Starting seed...\n')
@@ -77,7 +137,7 @@ async function main() {
 
   // A restored production database may already have a user whose handle is "demo".
   const otherUsers = await prisma.user.findMany({
-    where: { email: { not: 'demo@devstash.io' }, handle: { not: null } },
+    where: { email: { not: DEMO_USER_EMAIL }, handle: { not: null } },
     select: { handle: true },
   })
   const handle = uniqueSlug(
@@ -86,7 +146,7 @@ async function main() {
   )
 
   const demoUser = await prisma.user.upsert({
-    where: { email: 'demo@devstash.io' },
+    where: { email: DEMO_USER_EMAIL },
     update: {
       name: 'Demo User',
       handle,
@@ -97,7 +157,7 @@ async function main() {
       emailVerified: new Date(),
     },
     create: {
-      email: 'demo@devstash.io',
+      email: DEMO_USER_EMAIL,
       name: 'Demo User',
       handle,
       password: hashedPassword,
@@ -629,6 +689,15 @@ volumes:
   })
   console.log(`   ✓ DevOps: 4 items`)
 
+  // ============================================
+  // 6. SHOWCASE COLLECTION
+  // ============================================
+  console.log('\n🪟 Creating showcase collection...')
+  await seedShowcase({
+    name: devopsCollection.name,
+    description: devopsCollection.description,
+    items: [dockerComposeSnippet, deployCommand, dockerDocsLink, githubActionsLink],
+  })
 
   // ============================================
   // SUMMARY
@@ -636,7 +705,7 @@ volumes:
   console.log('\n✅ Seed completed successfully!')
   console.log('\n📊 Summary:')
   console.log(`   • 7 system item types`)
-  console.log(`   • 1 demo user (demo@devstash.io / 12345678)`)
+  console.log(`   • 1 demo user (${DEMO_USER_EMAIL})`)
   console.log(`   • 3 collections`)
   console.log(`   • 17 items total`)
 }

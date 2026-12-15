@@ -38,6 +38,7 @@ import {
   setCollectionVisibility,
   moveCollectionItem,
 } from './collections';
+import { DEMO_SHARING_ERROR, DEMO_USER_EMAIL } from '@/lib/demo';
 import { auth } from '@/auth';
 import {
   createCollection as createCollectionQuery,
@@ -682,6 +683,16 @@ describe('setCollectionVisibility server action', () => {
     expect(result.success).toBe(false);
     expect(result.error).toBe('Validation failed');
     expect(result.fieldErrors?.visibility).toBeDefined();
+    expect(mockSetCollectionVisibilityQuery).not.toHaveBeenCalled();
+  });
+
+  it('keeps the shared demo account from sharing', async () => {
+    mockAuth.mockResolvedValue({ ...session, user: { ...session.user, email: DEMO_USER_EMAIL } });
+
+    expect(await setCollectionVisibility({ id: 'collection-123', visibility: 'PUBLIC' })).toEqual({
+      success: false,
+      error: DEMO_SHARING_ERROR,
+    });
     expect(mockSetCollectionVisibilityQuery).not.toHaveBeenCalled();
   });
 

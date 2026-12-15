@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth'
-import { PrismaAdapter } from '@auth/prisma-adapter'
 import Credentials from 'next-auth/providers/credentials'
 import { prisma } from '@/lib/prisma'
+import { authAdapter } from '@/lib/auth/adapter'
 import { authorizeCredentials } from '@/lib/auth/credentials'
 import { checkOAuthSignIn, onLinkAccount } from '@/lib/auth/oauth'
 import { gitHubProvider, googleProvider } from '@/lib/auth/providers'
@@ -14,7 +14,7 @@ import { gitHubProvider, googleProvider } from '@/lib/auth/providers'
  * credentials authorize step uses Prisma and bcrypt, which are not edge-compatible.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
+  adapter: authAdapter,
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/sign-in',

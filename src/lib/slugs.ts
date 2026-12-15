@@ -38,6 +38,8 @@ export const RESERVED_HANDLES = new Set([
   'twitter-image',
   'icon',
   'apple-icon',
+  // The seeded example account the homepage links to.
+  'showcase',
 ]);
 
 export const RESERVED_SLUGS = new Set(['raw', 'new', 'edit']);
