@@ -23,6 +23,13 @@ function getRedis(): Redis | null {
   return redis
 }
 
+/** Writes one key so Upstash sees activity; it deletes free databases after 14 idle days, which would block every password sign-in. */
+export async function pingRedis(): Promise<void> {
+  const client = getRedis()
+  if (!client) throw new Error('Upstash Redis is not configured')
+  await client.set('keep-alive', new Date().toISOString())
+}
+
 type KeyBy = 'ip' | 'ip+id' | 'id'
 
 // Rate limit configurations for different endpoints. failClosed limits protect credentials and the

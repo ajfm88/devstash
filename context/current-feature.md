@@ -2,21 +2,20 @@
 
 ## Status
 
-Completed: Demo deployment
+Completed: Daily Redis ping
 
 ## Goals
 
-- Keep visitors who share the demo login from locking others out or publishing anonymously.
-- Point the homepage's "See a real one" link at a collection this deployment seeds itself.
-- Name this deployment's operator in the Privacy and Terms pages and the footer.
+- Keep the free Upstash database from being deleted after 14 idle days, which blocks the demo login.
 
 ## Notes
 
-- The demo account is `demo@devstash.io` (`src/lib/demo.ts`); the protection is always on, locally too.
-- The showcase account has no password and cannot sign in. Migrate and seed before the first deploy, so `/showcase/devops` is never cached as a 404.
-- Not done: scheduled demo resets, `devstash.io` in the docs and preview images, and the email sender address.
+- `vercel.json` calls `/api/cron/redis-ping` once a day; it needs `CRON_SECRET` in Vercel.
+- Demo deployment leftovers: scheduled demo resets, `devstash.io` in the docs and preview images, and the email sender address.
 
 ## History
+
+- **Daily Redis Ping** - A Vercel cron job calls GET /api/cron/redis-ping once a day, which writes one key through pingRedis so Upstash never counts the free database as idle; the route answers 401 unless the request carries CRON_SECRET, and 500 when Redis fails so the failure shows in Vercel's logs. (Completed)
 
 - **Demo Deployment** - The shared demo account cannot change its password or handle, reset its password, delete itself, create API tokens, link GitHub or Google (`authAdapter.linkAccount`), or share items and collections; a banner on signed-in pages says the account is shared and one notice replaces the Handle, API tokens, and Account cards; the seed adds a `showcase` account nobody can sign in to with a public DevOps collection for the homepage's example link, left alone on reseed, and `showcase` is a reserved handle; Privacy, Terms, and the footer name devstash-admin as operator and info@ajfm88.com as contact, with Traversy Media credited as creator; a failed share no longer leaves an unhandled clipboard rejection; verified with tests, a production build, and a browser check against a throwaway Postgres. (Completed)
 
